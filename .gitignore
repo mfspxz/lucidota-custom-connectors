@@ -1,0 +1,8 @@
+# Reproducible runtime environments (rebuild: python -m venv / pip install)
+**/.venv/
+**/__pycache__/
+*.pyc
+**/node_modules/
+# Local scratch / caches
+*.log
+.DS_Store
