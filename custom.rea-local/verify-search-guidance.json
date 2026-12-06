@@ -1,0 +1,62 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"status\":\"matches\",\"source\":\"installed_rea_guidance\",\"content_kind\":\"documentation\",\"package\":\"rea-agents@7.0.0\",\"bundle_sha256\":\"6483993b4a1e339f6007f6b5d0da9febe2a4034a360ac0ac0c9621d3036a8744\",\"query\":\"evidence unknowns\",\"matches\":[{\"guide\":\"references/javascript-applications.md\",\"heading\":\"Reusing application Evidence\",\"locator\":\"rea-guide-v1.eyJ2IjoxLCJidW5kbGUiOiI2NDgzOTkzYjRhMWUzMzlmNjAwN2Y2YjVkMGRhOWZlYmUyYTQwMzRhMzYwYWMwYWMwYzk2MjFkMzAzNmE4NzQ0IiwiZ3VpZGUiOiJyZWZlcmVuY2VzL2phdmFzY3JpcHQtYXBwbGljYXRpb25zLm1kIiwib3JkaW5hbCI6NSwic2VjdGlvbiI6IjRlZDRkYjVhYmY3OWZlMTM2YWMwOWE3N2FhMzQzN2MzZDljZTk2OTU0MjE1MjZiZDNmODdkNzBjNWY0ZTA5ZWYifQ\",\"match_scope\":\"section\",\"matched_terms\":[\"evidence\",\"unknowns\"],\"relevance\":\"Matched evidence, unknowns in this section's own text.\",\"context\":\"## Reusing application Evidence source can independently be inline or retained, preserving identity, coverage and unknowns. CLI workflows advertising `--evidence-bundle` resolve these inputs from the explicitly selected bundle. `close_binary` releases the engine while\",\"content_length\":2576},{\"guide\":\"references/evidence-workflows.md\",\"heading\":\"Evidence, comparison, and verification workflows\",\"locator\":\"rea-guide-v1.eyJ2IjoxLCJidW5kbGUiOiI2NDgzOTkzYjRhMWUzMzlmNjAwN2Y2YjVkMGRhOWZlYmUyYTQwMzRhMzYwYWMwYWMwYzk2MjFkMzAzNmE4NzQ0IiwiZ3VpZGUiOiJyZWZlcmVuY2VzL2V2aWRlbmNlLXdvcmtmbG93cy5tZCIsIm9yZGluYWwiOjAsInNlY3Rpb24iOiJmYTQ5Y2FjMTY2NTYyODljNTA0NDg1ZjI2ZTBhYmE1N2U5Mzg1Y2QxZmFkMGM5NmU4MjgyNzU0OGI5MjM2ODlmIn0\",\"match_scope\":\"section\",\"matched_terms\":[\"evidence\",\"unknowns\"],\"relevance\":\"Matched evidence, unknowns in this section's own text.\",\"context\":\"# Evidence, comparison, and verification workflows Evidence-producing tools return the complete Evidence record directly in MCP `structuredContent` and CLI JSON. Read `normalized_result` for operation data,\",\"content_length\":12417},{\"guide\":\"references/native-and-artifacts.md\",\"heading\":\"Desktop installation directories\",\"locator\":\"rea-guide-v1.eyJ2IjoxLCJidW5kbGUiOiI2NDgzOTkzYjRhMWUzMzlmNjAwN2Y2YjVkMGRhOWZlYmUyYTQwMzRhMzYwYWMwYWMwYzk2MjFkMzAzNmE4NzQ0IiwiZ3VpZGUiOiJyZWZlcmVuY2VzL25hdGl2ZS1hbmQtYXJ0aWZhY3RzLm1kIiwib3JkaW5hbCI6Miwic2VjdGlvbiI6IjMyODJlMjBlZDk4ZGIxZjI1NDk3MjUyZTA0NzM5ZjQyYzc3ZDVmZjg3NTdiMjllYWQ1Y2Y2NTk4NmYwZjVmYjAifQ\",\"match_scope\":\"section\",\"matched_terms\":[\"evidence\",\"unknowns\"],\"relevance\":\"Matched evidence, unknowns in this section's own text.\",\"context\":\"## Desktop installation directories `inspect_desktop_application` with its absolute path. Default MCP summary delivery retains complete Evidence. Read `files`, `omissions`, `candidates`, `components` or `next_probes` with `inspect_analysis_view` kind `desktop-application`, selecting\",\"content_length\":1081}],\"total_matches\":10,\"offset\":0,\"limit\":3,\"has_more\":true,\"next_cursor\":\"rea-guidance-page-v1.eyJ2IjoxLCJidW5kbGUiOiI2NDgzOTkzYjRhMWUzMzlmNjAwN2Y2YjVkMGRhOWZlYmUyYTQwMzRhMzYwYWMwYWMwYzk2MjFkMzAzNmE4NzQ0IiwicXVlcnkiOiJjNzVkNDRmNWQ2ZjE3NjQxZDE3MDA1MWMxMGU3NzdkYTRkMWU1MzNiMTkyMGI5YzVhZTA2OGIzOTMwMWRmMjc1Iiwib2Zmc2V0IjozfQ\"}"
+    }
+  ],
+  "structuredContent": {
+    "status": "matches",
+    "source": "installed_rea_guidance",
+    "content_kind": "documentation",
+    "package": "rea-agents@7.0.0",
+    "bundle_sha256": "6483993b4a1e339f6007f6b5d0da9febe2a4034a360ac0ac0c9621d3036a8744",
+    "query": "evidence unknowns",
+    "matches": [
+      {
+        "guide": "references/javascript-applications.md",
+        "heading": "Reusing application Evidence",
+        "locator": "rea-guide-v1.eyJ2IjoxLCJidW5kbGUiOiI2NDgzOTkzYjRhMWUzMzlmNjAwN2Y2YjVkMGRhOWZlYmUyYTQwMzRhMzYwYWMwYWMwYzk2MjFkMzAzNmE4NzQ0IiwiZ3VpZGUiOiJyZWZlcmVuY2VzL2phdmFzY3JpcHQtYXBwbGljYXRpb25zLm1kIiwib3JkaW5hbCI6NSwic2VjdGlvbiI6IjRlZDRkYjVhYmY3OWZlMTM2YWMwOWE3N2FhMzQzN2MzZDljZTk2OTU0MjE1MjZiZDNmODdkNzBjNWY0ZTA5ZWYifQ",
+        "match_scope": "section",
+        "matched_terms": [
+          "evidence",
+          "unknowns"
+        ],
+        "relevance": "Matched evidence, unknowns in this section's own text.",
+        "context": "## Reusing application Evidence source can independently be inline or retained, preserving identity, coverage and unknowns. CLI workflows advertising `--evidence-bundle` resolve these inputs from the explicitly selected bundle. `close_binary` releases the engine while",
+        "content_length": 2576
+      },
+      {
+        "guide": "references/evidence-workflows.md",
+        "heading": "Evidence, comparison, and verification workflows",
+        "locator": "rea-guide-v1.eyJ2IjoxLCJidW5kbGUiOiI2NDgzOTkzYjRhMWUzMzlmNjAwN2Y2YjVkMGRhOWZlYmUyYTQwMzRhMzYwYWMwYWMwYzk2MjFkMzAzNmE4NzQ0IiwiZ3VpZGUiOiJyZWZlcmVuY2VzL2V2aWRlbmNlLXdvcmtmbG93cy5tZCIsIm9yZGluYWwiOjAsInNlY3Rpb24iOiJmYTQ5Y2FjMTY2NTYyODljNTA0NDg1ZjI2ZTBhYmE1N2U5Mzg1Y2QxZmFkMGM5NmU4MjgyNzU0OGI5MjM2ODlmIn0",
+        "match_scope": "section",
+        "matched_terms": [
+          "evidence",
+          "unknowns"
+        ],
+        "relevance": "Matched evidence, unknowns in this section's own text.",
+        "context": "# Evidence, comparison, and verification workflows Evidence-producing tools return the complete Evidence record directly in MCP `structuredContent` and CLI JSON. Read `normalized_result` for operation data,",
+        "content_length": 12417
+      },
+      {
+        "guide": "references/native-and-artifacts.md",
+        "heading": "Desktop installation directories",
+        "locator": "rea-guide-v1.eyJ2IjoxLCJidW5kbGUiOiI2NDgzOTkzYjRhMWUzMzlmNjAwN2Y2YjVkMGRhOWZlYmUyYTQwMzRhMzYwYWMwYWMwYzk2MjFkMzAzNmE4NzQ0IiwiZ3VpZGUiOiJyZWZlcmVuY2VzL25hdGl2ZS1hbmQtYXJ0aWZhY3RzLm1kIiwib3JkaW5hbCI6Miwic2VjdGlvbiI6IjMyODJlMjBlZDk4ZGIxZjI1NDk3MjUyZTA0NzM5ZjQyYzc3ZDVmZjg3NTdiMjllYWQ1Y2Y2NTk4NmYwZjVmYjAifQ",
+        "match_scope": "section",
+        "matched_terms": [
+          "evidence",
+          "unknowns"
+        ],
+        "relevance": "Matched evidence, unknowns in this section's own text.",
+        "context": "## Desktop installation directories `inspect_desktop_application` with its absolute path. Default MCP summary delivery retains complete Evidence. Read `files`, `omissions`, `candidates`, `components` or `next_probes` with `inspect_analysis_view` kind `desktop-application`, selecting",
+        "content_length": 1081
+      }
+    ],
+    "total_matches": 10,
+    "offset": 0,
+    "limit": 3,
+    "has_more": true,
+    "next_cursor": "rea-guidance-page-v1.eyJ2IjoxLCJidW5kbGUiOiI2NDgzOTkzYjRhMWUzMzlmNjAwN2Y2YjVkMGRhOWZlYmUyYTQwMzRhMzYwYWMwYWMwYzk2MjFkMzAzNmE4NzQ0IiwicXVlcnkiOiJjNzVkNDRmNWQ2ZjE3NjQxZDE3MDA1MWMxMGU3NzdkYTRkMWU1MzNiMTkyMGI5YzVhZTA2OGIzOTMwMWRmMjc1Iiwib2Zmc2V0IjozfQ"
+  }
+}

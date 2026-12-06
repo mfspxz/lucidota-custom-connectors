@@ -1,0 +1,282 @@
+{
+  "_meta": {
+    "provenance": {
+      "untrusted_content": true,
+      "source": "analysis_target"
+    }
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"evidence_id\":\"ev_46f9d82889ccd8240a68e1abac7747f4e88a8f3605a0fd4902e5e371bd0ebe1d\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b\",\"selection\":null,\"format\":\"elf\",\"architecture\":\"x86_64\"},\"name\":\"hello\",\"local_path\":\"/home/hatch/workspace/rea-lab/rea-runtime/verify/hello\"},\"provider\":{\"id\":\"rea-artifact-graph\",\"name\":\"REA safe artifact graph provider\",\"version\":\"1\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inspect_artifact\",\"parameters\":{\"path\":\"/home/hatch/workspace/rea-lab/rea-runtime/verify/hello\"},\"raw_result\":null,\"normalized_result\":{\"inspection_id\":\"ai_9a7d69353f6941ab707549139db65b4a3b6ce92c4b6d99d4ad0b98f8aebd2bf9\",\"subject\":{\"manifest_id\":\"agm_b74a11e2c5a23aac01c041966050082e7eec74d820cc370dbfc6474b37193a1b\",\"root_artifact_id\":\"art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8\",\"root_sha256\":\"aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b\",\"root_format\":\"elf\"},\"substeps\":[{\"substep_id\":\"ais_7b661cd6f4e684c7dfddef22d5c065f030e3c2cb0c5197e940f977ae8a6a5a36\",\"operation\":\"inventory_artifact\",\"status\":\"completed\",\"evidence_id\":\"ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b\",\"evidence\":{\"evidence_id\":\"ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b\",\"selection\":null,\"format\":\"elf\",\"architecture\":\"x86_64\"},\"name\":\"hello\",\"local_path\":\"/home/hatch/workspace/rea-lab/rea-runtime/verify/hello\"},\"provider\":{\"id\":\"rea-artifact-graph\",\"name\":\"REA safe artifact graph provider\",\"version\":\"1\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inventory_artifact\",\"parameters\":{\"integrity_policy\":\"fail\"},\"raw_result\":null,\"normalized_result\":{\"manifest\":{\"manifest_id\":\"agm_b74a11e2c5a23aac01c041966050082e7eec74d820cc370dbfc6474b37193a1b\",\"root_artifact_id\":\"art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8\",\"root_sha256\":\"aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b\",\"root_format\":\"elf\",\"graph_sha256\":\"3a7cbf1dac185e11e6a1ee30e993c6b55cbda69437c800cee6d7ceba47163240\",\"node_count\":1,\"occurrence_count\":1,\"edge_count\":0},\"nodes\":[{\"artifact_id\":\"art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8\",\"format\":\"elf\",\"sha256\":\"aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b\",\"size\":15960,\"media_type\":null,\"architecture\":\"x86_64\",\"content_state\":\"materialized\",\"limitations\":[]}],\"occurrences\":[{\"occurrence_id\":\"occ_b46ccbe9eef0892899b357255d6ff164ab1c3ac67684eb6474681ce4d6895e09\",\"artifact_id\":\"art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8\",\"parent_occurrence_id\":null,\"relationship_coverage\":\"complete\",\"logical_path\":\".\",\"entry_kind\":\"file\",\"artifact_kind\":\"executable\",\"artifact_format\":\"elf\",\"declared_size\":15960,\"compressed_size\":null,\"executable\":true,\"encrypted\":false,\"hash_status\":\"verified\",\"source_location\":null,\"limitations\":[]}],\"edges\":[],\"provenance\":[],\"integrity_contradictions\":[],\"coverage\":{\"scope\":\"root\",\"status\":\"complete\"},\"limitations\":[\"Inventory covers root bytes only; child container entries were not examined.\"]},\"confidence\":\"observed\",\"authority\":\"shipped-artifact\",\"environment\":null,\"limitations\":[\"Inventory covers root bytes only; child container entries were not examined.\"],\"relationship_coverage\":null,\"locations\":[],\"evidence_links\":[]}}],\"observations\":[{\"observation_id\":\"aio_ab1c832b241dddec6592d87ccd59284244657a3a3f20e03888ae2c63ac7965ec\",\"kind\":\"root-manifest\",\"subject\":\"art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8\",\"value\":{\"manifest_id\":\"agm_b74a11e2c5a23aac01c041966050082e7eec74d820cc370dbfc6474b37193a1b\",\"root_artifact_id\":\"art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8\",\"root_sha256\":\"aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b\",\"root_format\":\"elf\",\"graph_sha256\":\"3a7cbf1dac185e11e6a1ee30e993c6b55cbda69437c800cee6d7ceba47163240\",\"node_count\":1,\"occurrence_count\":1,\"edge_count\":0},\"evidence_id\":\"ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b\"}],\"hypotheses\":[],\"contradictions\":[],\"unexplored_branches\":[{\"branch_id\":\"aib_d06d564282d57800157f31c34f1b5e6382d54df51953109307a1eaf3a0996778\",\"reason\":\"format-specific-analysis-required\",\"detail\":\"inspect_elf_dependencies was not run by provider-neutral artifact inspection.\",\"next_probe\":{\"operation\":\"inspect_elf_dependencies\",\"rationale\":\"Execution-free header read of the native image; no deep provider.\",\"authority\":\"artifact-bytes\"},\"evidence_id\":\"ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b\"},{\"branch_id\":\"aib_233e3676ca94d599246a6dff8a0feeec1b108428c9a0a22f8b66b731cb0b4734\",\"reason\":\"format-specific-analysis-required\",\"detail\":\"inspect_native_exports was not run by provider-neutral artifact inspection.\",\"next_probe\":{\"operation\":\"inspect_native_exports\",\"rationale\":\"Execution-free header read of the native image; no deep provider.\",\"authority\":\"artifact-bytes\"},\"evidence_id\":\"ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b\"},{\"branch_id\":\"aib_589e97dbc37a69125f91edbc495b304a0340efe023dc9a1ea1026b9bae8ab9a2\",\"reason\":\"format-specific-analysis-required\",\"detail\":\"inspect_binary_hardening was not run by provider-neutral artifact inspection.\",\"next_probe\":{\"operation\":\"inspect_binary_hardening\",\"rationale\":\"Execution-free header read of the native image; no deep provider.\",\"authority\":\"artifact-bytes\"},\"evidence_id\":\"ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b\"},{\"branch_id\":\"aib_37589005a6aa6e74d400efcef6deed5c40b1ec9e9df7d28ce599a7f17ec3187a\",\"reason\":\"format-specific-analysis-required\",\"detail\":\"audit_release_exposure was not run by provider-neutral artifact inspection.\",\"next_probe\":{\"operation\":\"audit_release_exposure\",\"rationale\":\"Execution-free header read of the native image; no deep provider.\",\"authority\":\"artifact-bytes\"},\"evidence_id\":\"ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b\"},{\"branch_id\":\"aib_c43a1a00fab4cf12f67d94e7a21809e1375041a269df2d2a09251592f1779155\",\"reason\":\"format-specific-analysis-required\",\"detail\":\"open_binary was not run by provider-neutral artifact inspection.\",\"next_probe\":{\"operation\":\"open_binary\",\"rationale\":\"Bind a deep native provider for function-level analysis.\",\"authority\":\"native-analysis-provider\"},\"evidence_id\":\"ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b\"}],\"next_probes\":[{\"operation\":\"inspect_elf_dependencies\",\"rationale\":\"Execution-free header read of the native image; no deep provider.\",\"authority\":\"artifact-bytes\"},{\"operation\":\"inspect_native_exports\",\"rationale\":\"Execution-free header read of the native image; no deep provider.\",\"authority\":\"artifact-bytes\"},{\"operation\":\"inspect_binary_hardening\",\"rationale\":\"Execution-free header read of the native image; no deep provider.\",\"authority\":\"artifact-bytes\"},{\"operation\":\"audit_release_exposure\",\"rationale\":\"Execution-free header read of the native image; no deep provider.\",\"authority\":\"artifact-bytes\"},{\"operation\":\"open_binary\",\"rationale\":\"Bind a deep native provider for function-level analysis.\",\"authority\":\"native-analysis-provider\"}],\"coverage\":{\"status\":\"complete-within-substeps\",\"substeps_completed\":1,\"observations_retained\":1,\"observations_omitted\":0,\"hypotheses_retained\":0,\"hypotheses_omitted\":0,\"unexplored_branches_retained\":5,\"unexplored_branches_omitted\":0,\"next_probes_retained\":5,\"next_probes_omitted\":0},\"evidence_links\":[\"ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b\"],\"limitations\":[\"Inspection derives bounded static hypotheses and next probes; it does not execute the artifact or claim format-specific semantics.\",\"Inventory covers root bytes only; child container entries were not examined.\"]},\"confidence\":\"observed\",\"authority\":\"shipped-artifact\",\"environment\":null,\"limitations\":[\"Inspection derives bounded static hypotheses and next probes; it does not execute the artifact or claim format-specific semantics.\",\"Inventory covers root bytes only; child container entries were not examined.\"],\"relationship_coverage\":null,\"locations\":[],\"evidence_links\":[\"ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b\"]}"
+    }
+  ],
+  "structuredContent": {
+    "evidence_id": "ev_46f9d82889ccd8240a68e1abac7747f4e88a8f3605a0fd4902e5e371bd0ebe1d",
+    "evidence_format": 2,
+    "subject": {
+      "identity": {
+        "kind": "file",
+        "sha256": "aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b",
+        "selection": null,
+        "format": "elf",
+        "architecture": "x86_64"
+      },
+      "name": "hello",
+      "local_path": "/home/hatch/workspace/rea-lab/rea-runtime/verify/hello"
+    },
+    "provider": {
+      "id": "rea-artifact-graph",
+      "name": "REA safe artifact graph provider",
+      "version": "1"
+    },
+    "analysis_profile": null,
+    "predicate_type": "rea.analysis",
+    "operation": "inspect_artifact",
+    "parameters": {
+      "path": "/home/hatch/workspace/rea-lab/rea-runtime/verify/hello"
+    },
+    "raw_result": null,
+    "normalized_result": {
+      "inspection_id": "ai_9a7d69353f6941ab707549139db65b4a3b6ce92c4b6d99d4ad0b98f8aebd2bf9",
+      "subject": {
+        "manifest_id": "agm_b74a11e2c5a23aac01c041966050082e7eec74d820cc370dbfc6474b37193a1b",
+        "root_artifact_id": "art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8",
+        "root_sha256": "aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b",
+        "root_format": "elf"
+      },
+      "substeps": [
+        {
+          "substep_id": "ais_7b661cd6f4e684c7dfddef22d5c065f030e3c2cb0c5197e940f977ae8a6a5a36",
+          "operation": "inventory_artifact",
+          "status": "completed",
+          "evidence_id": "ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b",
+          "evidence": {
+            "evidence_id": "ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b",
+            "evidence_format": 2,
+            "subject": {
+              "identity": {
+                "kind": "file",
+                "sha256": "aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b",
+                "selection": null,
+                "format": "elf",
+                "architecture": "x86_64"
+              },
+              "name": "hello",
+              "local_path": "/home/hatch/workspace/rea-lab/rea-runtime/verify/hello"
+            },
+            "provider": {
+              "id": "rea-artifact-graph",
+              "name": "REA safe artifact graph provider",
+              "version": "1"
+            },
+            "analysis_profile": null,
+            "predicate_type": "rea.analysis",
+            "operation": "inventory_artifact",
+            "parameters": {
+              "integrity_policy": "fail"
+            },
+            "raw_result": null,
+            "normalized_result": {
+              "manifest": {
+                "manifest_id": "agm_b74a11e2c5a23aac01c041966050082e7eec74d820cc370dbfc6474b37193a1b",
+                "root_artifact_id": "art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8",
+                "root_sha256": "aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b",
+                "root_format": "elf",
+                "graph_sha256": "3a7cbf1dac185e11e6a1ee30e993c6b55cbda69437c800cee6d7ceba47163240",
+                "node_count": 1,
+                "occurrence_count": 1,
+                "edge_count": 0
+              },
+              "nodes": [
+                {
+                  "artifact_id": "art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8",
+                  "format": "elf",
+                  "sha256": "aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b",
+                  "size": 15960,
+                  "media_type": null,
+                  "architecture": "x86_64",
+                  "content_state": "materialized",
+                  "limitations": []
+                }
+              ],
+              "occurrences": [
+                {
+                  "occurrence_id": "occ_b46ccbe9eef0892899b357255d6ff164ab1c3ac67684eb6474681ce4d6895e09",
+                  "artifact_id": "art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8",
+                  "parent_occurrence_id": null,
+                  "relationship_coverage": "complete",
+                  "logical_path": ".",
+                  "entry_kind": "file",
+                  "artifact_kind": "executable",
+                  "artifact_format": "elf",
+                  "declared_size": 15960,
+                  "compressed_size": null,
+                  "executable": true,
+                  "encrypted": false,
+                  "hash_status": "verified",
+                  "source_location": null,
+                  "limitations": []
+                }
+              ],
+              "edges": [],
+              "provenance": [],
+              "integrity_contradictions": [],
+              "coverage": {
+                "scope": "root",
+                "status": "complete"
+              },
+              "limitations": [
+                "Inventory covers root bytes only; child container entries were not examined."
+              ]
+            },
+            "confidence": "observed",
+            "authority": "shipped-artifact",
+            "environment": null,
+            "limitations": [
+              "Inventory covers root bytes only; child container entries were not examined."
+            ],
+            "relationship_coverage": null,
+            "locations": [],
+            "evidence_links": []
+          }
+        }
+      ],
+      "observations": [
+        {
+          "observation_id": "aio_ab1c832b241dddec6592d87ccd59284244657a3a3f20e03888ae2c63ac7965ec",
+          "kind": "root-manifest",
+          "subject": "art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8",
+          "value": {
+            "manifest_id": "agm_b74a11e2c5a23aac01c041966050082e7eec74d820cc370dbfc6474b37193a1b",
+            "root_artifact_id": "art_a844dcd51d9b9df50069b21c35939a130edde831c0b78f2208b57b347fd825e8",
+            "root_sha256": "aba3e9b295f62523940f17e106ef5754be1b11c8cb71da50f93e362fb74f138b",
+            "root_format": "elf",
+            "graph_sha256": "3a7cbf1dac185e11e6a1ee30e993c6b55cbda69437c800cee6d7ceba47163240",
+            "node_count": 1,
+            "occurrence_count": 1,
+            "edge_count": 0
+          },
+          "evidence_id": "ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b"
+        }
+      ],
+      "hypotheses": [],
+      "contradictions": [],
+      "unexplored_branches": [
+        {
+          "branch_id": "aib_d06d564282d57800157f31c34f1b5e6382d54df51953109307a1eaf3a0996778",
+          "reason": "format-specific-analysis-required",
+          "detail": "inspect_elf_dependencies was not run by provider-neutral artifact inspection.",
+          "next_probe": {
+            "operation": "inspect_elf_dependencies",
+            "rationale": "Execution-free header read of the native image; no deep provider.",
+            "authority": "artifact-bytes"
+          },
+          "evidence_id": "ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b"
+        },
+        {
+          "branch_id": "aib_233e3676ca94d599246a6dff8a0feeec1b108428c9a0a22f8b66b731cb0b4734",
+          "reason": "format-specific-analysis-required",
+          "detail": "inspect_native_exports was not run by provider-neutral artifact inspection.",
+          "next_probe": {
+            "operation": "inspect_native_exports",
+            "rationale": "Execution-free header read of the native image; no deep provider.",
+            "authority": "artifact-bytes"
+          },
+          "evidence_id": "ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b"
+        },
+        {
+          "branch_id": "aib_589e97dbc37a69125f91edbc495b304a0340efe023dc9a1ea1026b9bae8ab9a2",
+          "reason": "format-specific-analysis-required",
+          "detail": "inspect_binary_hardening was not run by provider-neutral artifact inspection.",
+          "next_probe": {
+            "operation": "inspect_binary_hardening",
+            "rationale": "Execution-free header read of the native image; no deep provider.",
+            "authority": "artifact-bytes"
+          },
+          "evidence_id": "ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b"
+        },
+        {
+          "branch_id": "aib_37589005a6aa6e74d400efcef6deed5c40b1ec9e9df7d28ce599a7f17ec3187a",
+          "reason": "format-specific-analysis-required",
+          "detail": "audit_release_exposure was not run by provider-neutral artifact inspection.",
+          "next_probe": {
+            "operation": "audit_release_exposure",
+            "rationale": "Execution-free header read of the native image; no deep provider.",
+            "authority": "artifact-bytes"
+          },
+          "evidence_id": "ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b"
+        },
+        {
+          "branch_id": "aib_c43a1a00fab4cf12f67d94e7a21809e1375041a269df2d2a09251592f1779155",
+          "reason": "format-specific-analysis-required",
+          "detail": "open_binary was not run by provider-neutral artifact inspection.",
+          "next_probe": {
+            "operation": "open_binary",
+            "rationale": "Bind a deep native provider for function-level analysis.",
+            "authority": "native-analysis-provider"
+          },
+          "evidence_id": "ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b"
+        }
+      ],
+      "next_probes": [
+        {
+          "operation": "inspect_elf_dependencies",
+          "rationale": "Execution-free header read of the native image; no deep provider.",
+          "authority": "artifact-bytes"
+        },
+        {
+          "operation": "inspect_native_exports",
+          "rationale": "Execution-free header read of the native image; no deep provider.",
+          "authority": "artifact-bytes"
+        },
+        {
+          "operation": "inspect_binary_hardening",
+          "rationale": "Execution-free header read of the native image; no deep provider.",
+          "authority": "artifact-bytes"
+        },
+        {
+          "operation": "audit_release_exposure",
+          "rationale": "Execution-free header read of the native image; no deep provider.",
+          "authority": "artifact-bytes"
+        },
+        {
+          "operation": "open_binary",
+          "rationale": "Bind a deep native provider for function-level analysis.",
+          "authority": "native-analysis-provider"
+        }
+      ],
+      "coverage": {
+        "status": "complete-within-substeps",
+        "substeps_completed": 1,
+        "observations_retained": 1,
+        "observations_omitted": 0,
+        "hypotheses_retained": 0,
+        "hypotheses_omitted": 0,
+        "unexplored_branches_retained": 5,
+        "unexplored_branches_omitted": 0,
+        "next_probes_retained": 5,
+        "next_probes_omitted": 0
+      },
+      "evidence_links": [
+        "ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b"
+      ],
+      "limitations": [
+        "Inspection derives bounded static hypotheses and next probes; it does not execute the artifact or claim format-specific semantics.",
+        "Inventory covers root bytes only; child container entries were not examined."
+      ]
+    },
+    "confidence": "observed",
+    "authority": "shipped-artifact",
+    "environment": null,
+    "limitations": [
+      "Inspection derives bounded static hypotheses and next probes; it does not execute the artifact or claim format-specific semantics.",
+      "Inventory covers root bytes only; child container entries were not examined."
+    ],
+    "relationship_coverage": null,
+    "locations": [],
+    "evidence_links": [
+      "ev_704d30024020ed2d24f365268dd3993a81abeb5d9a45316d85197a30ac4fc32b"
+    ]
+  }
+}

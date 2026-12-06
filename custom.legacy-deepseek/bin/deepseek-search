@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Search via DeepSeek tools API using stored custom.deepseek credential.
+Usage: deepseek-search "query" [--count N] [--content]
+Never prints the credential.
+"""
+import argparse, json, sys, time, urllib.request, urllib.error
+sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+from dynamic_credentials import add_surrogate_to_request, read_json_response, DynamicCredentialError
+ALLOWED=["api.deepseek.com"]; CRED="custom.deepseek"
+def main():
+    ap=argparse.ArgumentParser(); ap.add_argument("query"); ap.add_argument("--count",type=int,default=1); ap.add_argument("--content",action="store_true"); ap.add_argument("--ori",default=None)
+    a=ap.parse_args()
+    payload={"query":a.query[:128],"count":max(1,min(50,a.count)),"need_content":bool(a.content)}
+    if a.ori: payload["ori_question"]=a.ori[:128]
+    data=json.dumps(payload).encode()
+    req=urllib.request.Request("https://api.deepseek.com/v1/tools/search",data=data,headers={"Content-Type":"application/json"},method="POST")
+    entry="access_token"
+    try: add_surrogate_to_request(req,CRED,entry_name=entry,allowed_hosts=ALLOWED)
+    except DynamicCredentialError:
+        entry="acccess_token"; add_surrogate_to_request(req,CRED,entry_name=entry,allowed_hosts=ALLOWED)
+    t0=time.time()
+    try:
+        with urllib.request.urlopen(req,timeout=60) as resp:
+            body=read_json_response(resp); print(f"HTTP {resp.status} in {int((time.time()-t0)*1000)}ms")
+            print(json.dumps(body,indent=2)[:6000]); return 0
+    except urllib.error.HTTPError as exc:
+        body=""
+        try: body=exc.read().decode()[:2000]
+        except Exception: pass
+        print(f"HTTP_{exc.code} in {int((time.time()-t0)*1000)}ms body={body}",file=sys.stderr); return 1
+    except Exception as exc:
+        print(f"ERROR {type(exc).__name__}: {exc}",file=sys.stderr); return 1
+if __name__=="__main__": raise SystemExit(main())

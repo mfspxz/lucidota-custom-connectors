@@ -1,0 +1,6 @@
+id: "custom.rea-local"
+title: "REA (local rea-agents)"
+description: "Run REA (Reverse Engineer Anything, morluto/rea) locally through its MCP server: static analysis of binaries, packages, firmware, JavaScript/Electron apps and more, via a stdio MCP client. No account, no API key, nothing leaves the machine."
+include_in_prompt: true
+require_auth: false
+aliases: ["rea", "rea-agents", "reverse engineer anything", "reverse engineering"]

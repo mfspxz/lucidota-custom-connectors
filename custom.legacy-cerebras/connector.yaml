@@ -1,0 +1,7 @@
+id: custom.legacy-cerebras
+title: custom.legacy-cerebras
+description: Use Cerebras when the user asks for Cerebras or this provider's API.
+include_in_prompt: true
+require_auth: false
+availability:
+  confidential_vm: false

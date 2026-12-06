@@ -1,0 +1,6 @@
+id: "custom.github"
+title: "GitHub (vault PAT)"
+description: "Use the vault-stored GitHub token through its registered API — the estate PAT path that replaces the dead ~/workspace/keys/GITHUB_PAT file."
+include_in_prompt: true
+require_auth: true
+aliases: ["GitHub PAT", "GitHub token"]
