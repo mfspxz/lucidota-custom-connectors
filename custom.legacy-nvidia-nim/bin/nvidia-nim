@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""Call NVIDIA NIM (hosted, OpenAI-compatible) with the stored custom.nvidia-nim credential.
+
+Usage:
+  nvidia-nim models [--free-only]        list models (id + owned_by)
+  nvidia-nim chat [--model ID] "prompt" [--max-tokens N] [--temperature T] [--raw]
+                                       --model defaults to DEFAULT_MODEL below
+                                       --raw prints the full API response
+                                       (reasoning models also return
+                                       choices[0].message.reasoning_content;
+                                       if content is empty the CLI falls back
+                                       to it and says so via content_source)
+
+HTTP failures print "error: HTTP <status>: <response body>" to stderr and
+exit 1 -- no traceback. A 529 means the model endpoint is temporarily
+overloaded; retry later. Some catalogued models (e.g. google/gemma-*)
+return 404 "Function ... Not found for account": listed in /models but
+not provisioned for chat on this account.
+"""
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+
+sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+from dynamic_credentials import (  # noqa: E402
+    add_surrogate_to_request,
+    ensure_allowed_url,
+    read_json_response,
+)
+
+API = "https://integrate.api.nvidia.com/v1"
+HOSTS = ["integrate.api.nvidia.com"]
+CALL_LOG = os.path.expanduser("~/workspace/nvidia-usage/calls.jsonl")
+# Verified chat-served on this account (2026-12-01): clean content,
+# ~4s latency, also the model in this log's earlier successful calls.
+DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
+
+
+class ApiError(Exception):
+    """HTTP/transport failure carrying the status and response body."""
+
+    def __init__(self, status, body):
+        super().__init__(f"HTTP {status}: {body}" if status else str(body))
+        self.status = status
+        self.body = body
+
+
+def log_call(entry):
+    try:
+        os.makedirs(os.path.dirname(CALL_LOG), exist_ok=True)
+        entry["ts"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        with open(CALL_LOG, "a") as f:
+            f.write(json.dumps(entry) + "\n")
+    except Exception:
+        pass
+
+
+
+def api_stream_chat(body, idle_timeout=180, total_cap=3600, connect_timeout=15, ttft_cap=None):
+    """Streaming chat: SSE chunks keep the connection alive through
+    the edge proxy's idle-byte limit, so the timeouts that govern
+    are (a) idle_timeout — seconds without a chunk before the call
+    is declared dead, and (b) total_cap — the wall-clock ceiling
+    for the whole call. Situation classes (2026-12-03 fix):
+    probe/list calls keep a short total bound via api(); chat
+    generation streams with an inactivity bound instead of a
+    flat 120s total that silently killed every long generation."""
+    import urllib.request, urllib.error
+    body = dict(body)
+    body["stream"] = True
+    body["stream_options"] = {"include_usage": True}
+    req = urllib.request.Request(
+        "https://integrate.api.nvidia.com/v1/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"}, method="POST")
+    add_surrogate_to_request(req, "custom.nvidia-nim", allowed_hosts=["integrate.api.nvidia.com"])
+    t0 = time.time()
+    phases = {}
+    content, reasoning, usage, finish = [], [], {}, None
+    model_seen = body.get("model")
+    try:
+        # connect phase bounded by connect_timeout; the socket then
+        # carries the idle bound for chunk reads.
+        with urllib.request.urlopen(req, timeout=max(connect_timeout, idle_timeout)) as resp:
+            phases["headers_s"] = round(time.time() - t0, 3)
+            try:
+                resp.fp.raw._sock.settimeout(idle_timeout)
+            except Exception:
+                pass
+            first_chunk_at = None
+            for raw in resp:
+                if time.time() - t0 > total_cap:
+                    raise ApiError(None, f"total deadline {total_cap}s exceeded (governor budget)")
+                if first_chunk_at is None and raw.strip():
+                    first_chunk_at = time.time()
+                    if ttft_cap is not None and first_chunk_at - t0 > ttft_cap:
+                        raise ApiError(None, f"TTFT budget {ttft_cap}s exceeded: first output at {first_chunk_at - t0:.1f}s (governor budget)")
+                line = raw.decode("utf-8", "ignore").strip()
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    chunk = json.loads(data)
+                except Exception:
+                    continue
+                model_seen = chunk.get("model") or model_seen
+                if chunk.get("usage"):
+                    usage = chunk["usage"]
+                for ch in chunk.get("choices") or []:
+                    delta = ch.get("delta") or {}
+                    if (delta.get("content") or delta.get("reasoning_content")) and "first_output_s" not in phases:
+                        phases["first_output_s"] = round(time.time() - t0, 3)
+                    if delta.get("content"):
+                        if "first_content_s" not in phases:
+                            phases["first_content_s"] = round(time.time() - t0, 3)
+                        content.append(delta["content"])
+                    if delta.get("reasoning_content"):
+                        reasoning.append(delta["reasoning_content"])
+                    if ch.get("finish_reason"):
+                        finish = ch["finish_reason"]
+    except urllib.error.HTTPError as e:
+        raise ApiError(e.code, e.read().decode('utf-8', 'ignore')[:400])
+    msg = {"role": "assistant", "content": "".join(content) or None}
+    if reasoning:
+        msg["reasoning_content"] = "".join(reasoning)
+    phases["done_s"] = round(time.time() - t0, 3)
+    return {"model": model_seen, "choices": [{"message": msg, "finish_reason": finish}],
+            "usage": usage, "phases": phases}
+
+def api(method, path, body=None, timeout=120):
+    url = API + path
+    ensure_allowed_url(url, HOSTS)
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(
+        url, data=data, method=method, headers={"Content-Type": "application/json"}
+    )
+    add_surrogate_to_request(req, "custom.nvidia-nim", allowed_hosts=HOSTS)
+    t0, c0 = time.perf_counter(), time.process_time()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            out = read_json_response(resp)
+    except urllib.error.HTTPError as e:
+        _emit_exchange(method, path, body, None, "failed", t0, c0)
+        raise ApiError(e.code, e.read().decode("utf-8", "replace")) from None
+    except urllib.error.URLError as e:
+        _emit_exchange(method, path, body, None, "failed", t0, c0)
+        raise ApiError(None, f"{type(e).__name__}: {e.reason}") from None
+    _emit_exchange(method, path, body, out, "verified", t0, c0)
+    return out
+
+
+_INSTRUMENT = None
+
+
+def _emit_exchange(method, path, payload, out, outcome, t0, c0):
+    """One P1-schema cost event per API call (Abolish Lane B).
+
+    Emitter is the canonical abolish-bureaucracy/instrumentation/
+    instrument.py; guarded — a telemetry failure is a stderr note and
+    never breaks the API call. Tokens come from the response's own
+    `usage` block when the provider returns one; otherwise null
+    (never estimated). This complements, not replaces, the CLI's own
+    calls.jsonl usage log.
+    """
+    global _INSTRUMENT
+    try:
+        if _INSTRUMENT is None:
+            sys.path.insert(0, os.path.expanduser(
+                "~/workspace/abolish-bureaucracy/instrumentation"))
+            from instrument import Instrument
+            _INSTRUMENT = Instrument(
+                task_id=os.environ.get("ABOLISH_TASK_ID", "exchange-nvidia-nim"),
+                entry_point="custom-connectors/custom.legacy-nvidia-nim/bin/nvidia-nim",
+                tier="L5")
+        usage = (out or {}).get("usage") or {}
+        extra = {"provider": "nvidia-nim", "method": method, "path": path}
+        if payload and payload.get("model"):
+            extra["model"] = payload["model"]
+        if isinstance((out or {}).get("data"), list):
+            extra["models_returned"] = len(out["data"])
+        _INSTRUMENT.emit(
+            "api_call", kind="event", outcome=outcome, api_calls=1,
+            tokens_in=usage.get("prompt_tokens"),
+            tokens_out=usage.get("completion_tokens"),
+            wall_s=round(time.perf_counter() - t0, 6),
+            cpu_s=round(time.process_time() - c0, 6), **extra)
+    except Exception as ex:
+        print(f"exchange telemetry emit failed: {ex}", file=sys.stderr)
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] not in ("models", "chat"):
+        sys.exit(__doc__)
+    if sys.argv[1] == "models":
+        try:
+            r = api("GET", "/models")
+        except ApiError as e:
+            sys.stderr.write(f"error: {e}\n")
+            sys.exit(1)
+        models = r.get("data", [])
+        for m in models:
+            print(m.get("id"), "|", m.get("owned_by", ""))
+    else:
+        import argparse
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--model", default=DEFAULT_MODEL,
+                        help=f"model id (default: {DEFAULT_MODEL})")
+        ap.add_argument("--max-tokens", type=int, default=512)
+        ap.add_argument("--temperature", type=float, default=0.7)
+        ap.add_argument("--raw", action="store_true",
+                        help="print the full raw /chat/completions response")
+        ap.add_argument("--purpose", default="",
+                        help="why this call exists (required by scarce-compute protocol)")
+        ap.add_argument("--task-class", default="",
+                        help="RECON|ARCHAEOLOGY|SYNTHESIS|CRITIQUE|VERIFICATION|IMPLEMENTATION_PLAN|CODE_GENERATION|DEBUGGING|RED_TEAM|RESEARCH|COMPRESSION|JUDGMENT|ORACLE")
+        ap.add_argument("--estimated-value", type=float, default=0.0,
+                        help="expected downstream value 0-1")
+        ap.add_argument("--artifact", default="",
+                        help="path where the durable artifact will land")
+        ap.add_argument("--timeout", type=int, default=3600,
+                        help="TOTAL wall-clock cap for the call in seconds (default 3600). Pre-2026-12-03 this was a flat 120s read timeout that silently killed long generations.")
+        ap.add_argument("--connect-timeout", type=int, default=15,
+                        help="connect bound in seconds (governor budget value; default 15)")
+        ap.add_argument("--ttft", type=int, default=None,
+                        help="time-to-first-output budget in seconds (governor budget value; default: unset)")
+        ap.add_argument("--idle-timeout", type=int, default=180,
+                        help="streaming inactivity bound: seconds without a chunk before the call is declared dead (default 180)")
+        ap.add_argument("--no-stream", action="store_true",
+                        help="disable streaming (single response read, bounded by --timeout)")
+        ap.add_argument("--prompt-file", default=None,
+                        help="read prompt from file instead of argv")
+        ap.add_argument("prompt", nargs="?")
+        a = ap.parse_args(sys.argv[2:])
+        prompt = a.prompt
+        if a.prompt_file:
+            with open(a.prompt_file, encoding="utf-8") as f:
+                prompt = f.read()
+        if not prompt:
+            ap.error("prompt required (positional arg or --prompt-file)")
+        if not a.purpose:
+            sys.stderr.write("WARNING: no --purpose declared; call logged as UNCLASSIFIED\n")
+        t0 = time.time()
+        call_id = "nv-" + time.strftime("%Y%m%dT%H%M%S", time.gmtime()) + "-%06d" % (int(t0 * 1e6) % 1000000)
+        try:
+            payload = {
+                "model": a.model,
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": a.max_tokens,
+                "temperature": a.temperature,
+            }
+            if a.no_stream:
+                payload["stream"] = False
+                r = api("POST", "/chat/completions", payload, timeout=a.timeout)
+            else:
+                r = api_stream_chat(payload, idle_timeout=a.idle_timeout, total_cap=a.timeout,
+                                    connect_timeout=a.connect_timeout, ttft_cap=a.ttft)
+        except ApiError as e:
+            log_call({"call_id": call_id, "model": a.model, "status": "error",
+                      "error": str(e)[:200],
+                      "purpose": a.purpose or "UNCLASSIFIED",
+                      "task_class": a.task_class or "UNCLASSIFIED",
+                      "estimated_value": a.estimated_value,
+                      "prompt_chars": len(prompt),
+                      "latency_ms": int((time.time() - t0) * 1000)})
+            sys.stderr.write(f"error: {e}\n")
+            sys.exit(1)
+        usage = r.get("usage") or {}
+        log_call({"call_id": call_id, "model": a.model, "status": "ok",
+                  "purpose": a.purpose or "UNCLASSIFIED",
+                  "task_class": a.task_class or "UNCLASSIFIED",
+                  "estimated_value": a.estimated_value,
+                  "artifact": a.artifact,
+                  "prompt_chars": len(prompt),
+                  "max_tokens_requested": a.max_tokens,
+                  "phases": r.get("phases"),
+                  "prompt_tokens": usage.get("prompt_tokens"),
+                  "completion_tokens": usage.get("completion_tokens"),
+                  "total_tokens": usage.get("total_tokens"),
+                  "latency_ms": int((time.time() - t0) * 1000)})
+        if a.raw:
+            print(json.dumps(r, indent=1))
+            return
+        ch = (r.get("choices") or [{}])[0]
+        msg = ch.get("message") or {}
+        content = msg.get("content")
+        source = "content"
+        if not content and msg.get("reasoning_content"):
+            # Reasoning models spend completion tokens thinking first;
+            # under a tight --max-tokens the answer may exist only here
+            # (and finish_reason will read "length" when it was cut off).
+            content = msg["reasoning_content"]
+            source = "reasoning_content"
+        print(json.dumps({
+            "content": content,
+            "content_source": source,
+            "finish_reason": ch.get("finish_reason"),
+            "model": r.get("model"),
+            "usage": r.get("usage"),
+        }, indent=1))
+
+
+if __name__ == "__main__":
+    main()

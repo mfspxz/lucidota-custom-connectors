@@ -1,0 +1,7 @@
+id: custom.legacy-deepseek
+title: custom.legacy-deepseek
+description: Use Deepseek when the user asks for Deepseek or this provider's API.
+include_in_prompt: true
+require_auth: false
+availability:
+  confidential_vm: false

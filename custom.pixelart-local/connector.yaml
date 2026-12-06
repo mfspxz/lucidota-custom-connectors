@@ -1,0 +1,6 @@
+id: "custom.pixelart-local"
+title: "Pixel Art (local pixelart-mcp)"
+description: "Draw pixel art locally with the pixelart-mcp server: sprites, animation rigs, GIFs and spritesheets as PNG files on disk, via a stdio MCP client. No account, no API key, nothing leaves the machine."
+include_in_prompt: true
+require_auth: false
+aliases: ["pixelart", "pixelart-mcp", "pixel art"]

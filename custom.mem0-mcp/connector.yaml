@@ -1,0 +1,6 @@
+id: "custom.mem0-mcp"
+title: "Mem0 MCP"
+description: "Use Mem0 through its hosted MCP server. Search, add, update and delete agent memories in the user's Mem0 account."
+include_in_prompt: true
+require_auth: true
+aliases: ["Mem0", "mem0-mcp"]

@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""bb — BlinkInbox CLI. Auth via vault connector custom.blinkinbox (surrogates only).
+
+Never handles the raw API key. Quota: 3 inboxes/day (Developer) — tracked in
+usage.json next to this script; every create prints remaining quota.
+"""
+import sys, os, json, urllib.request, urllib.parse, datetime
+
+sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+from dynamic_credentials import add_surrogate_to_request, read_json_response, DynamicCredentialError
+
+BASE = "https://api.blinkinbox.club/api/v1"
+HOSTS = ["api.blinkinbox.club"]
+HERE = os.path.dirname(os.path.abspath(__file__))
+USAGE_FILE = os.path.join(os.path.dirname(HERE), "usage.json")
+DAILY_QUOTA = 3  # Developer plan; bb me shows the live number when reachable
+
+
+def usage_today():
+    try:
+        with open(USAGE_FILE) as f:
+            u = json.load(f)
+    except (OSError, ValueError):
+        u = {}
+    today = datetime.date.today().isoformat()
+    return u.get(today, 0), u, today
+
+
+def record_create():
+    n, u, today = usage_today()
+    u[today] = n + 1
+    # keep 14 days
+    for k in [k for k in u if k < "2000"]:
+        pass
+    keys = sorted(u)[:-14]
+    for k in keys:
+        del u[k]
+    with open(USAGE_FILE, "w") as f:
+        json.dump(u, f)
+    return u[today]
+
+
+def req(method, path, body=None, params=None):
+    url = BASE + path
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    data = json.dumps(body).encode() if body is not None else None
+    r = urllib.request.Request(url, data=data, method=method)
+    if data:
+        r.add_header("Content-Type", "application/json")
+    add_surrogate_to_request(r, "custom.blinkinbox", allowed_hosts=HOSTS)
+    try:
+        with urllib.request.urlopen(r, timeout=60) as resp:
+            return read_json_response(resp)
+    except urllib.error.HTTPError as e:
+        try:
+            detail = e.read().decode()[:500]
+        except Exception:
+            detail = ""
+        print(f"HTTP {e.code}: {detail}", file=sys.stderr)
+        if e.code == 429:
+            print("rate/quota limited — back off, do not retry-loop", file=sys.stderr)
+        sys.exit(2)
+
+
+def cmd_me(_a):
+    print(json.dumps(req("GET", "/me"), indent=2))
+
+
+def cmd_create(a):
+    n, _, _ = usage_today()
+    if n >= DAILY_QUOTA:
+        print(f"daily inbox quota reached ({n}/{DAILY_QUOTA}) — not creating", file=sys.stderr)
+        sys.exit(3)
+    body, i = {}, 0
+    while i < len(a):
+        if a[i] == "--prefix" and i + 1 < len(a):
+            body["prefix"] = a[i + 1]; i += 2
+        elif a[i] == "--ttl" and i + 1 < len(a):
+            body["ttlMinutes"] = int(a[i + 1]); i += 2
+        elif a[i] == "--label" and i + 1 < len(a):
+            body["label"] = a[i + 1]; i += 2
+        else:
+            i += 1
+    out = req("POST", "/inboxes", body)
+    used = record_create()
+    print(json.dumps(out, indent=2))
+    print(f"quota used today: {used}/{DAILY_QUOTA}", file=sys.stderr)
+
+
+def cmd_list(_a):
+    print(json.dumps(req("GET", "/inboxes"), indent=2))
+
+
+def cmd_get(a):
+    print(json.dumps(req("GET", f"/inboxes/{urllib.parse.quote(a[0], safe='@')}"), indent=2))
+
+
+def cmd_delete(a):
+    print(json.dumps(req("DELETE", f"/inboxes/{urllib.parse.quote(a[0], safe='@')}"), indent=2))
+
+
+def cmd_messages(a):
+    inbox, params, i = a[0], {}, 1
+    while i < len(a):
+        if a[i] in ("--from", "--subject") and i + 1 < len(a):
+            params[a[i][2:]] = a[i + 1]; i += 2
+        elif a[i] == "--unread":
+            params["unread"] = "true"; i += 1
+        else:
+            i += 1
+    print(json.dumps(req("GET", f"/inboxes/{urllib.parse.quote(inbox, safe='@')}/messages", params=params), indent=2))
+
+
+def cmd_wait(a):
+    inbox, params, i = a[0], {"timeout": "45"}, 1
+    while i < len(a):
+        if a[i] in ("--from", "--subject", "--timeout") and i + 1 < len(a):
+            params[a[i][2:]] = a[i + 1]; i += 2
+        elif a[i] == "--otp":
+            params["otp"] = "true"; i += 1
+        else:
+            i += 1
+    print(json.dumps(req("GET", f"/inboxes/{urllib.parse.quote(inbox, safe='@')}/messages/wait", params=params), indent=2))
+
+
+def cmd_otp(a):
+    inbox, params, i = a[0], {"timeout": "30"}, 1
+    while i < len(a):
+        if a[i] == "--timeout" and i + 1 < len(a):
+            params["timeout"] = a[i + 1]; i += 2
+        else:
+            i += 1
+    print(json.dumps(req("GET", f"/inboxes/{urllib.parse.quote(inbox, safe='@')}/otp", params=params), indent=2))
+
+
+def cmd_webhooks(_a):
+    print(json.dumps(req("GET", "/webhooks"), indent=2))
+
+
+def cmd_webhook_test(a):
+    print(json.dumps(req("POST", f"/webhooks/{a[0]}/test"), indent=2))
+
+
+CMDS = {
+    "me": (cmd_me, 0), "create": (cmd_create, 0), "list": (cmd_list, 0),
+    "get": (cmd_get, 1), "delete": (cmd_delete, 1), "messages": (cmd_messages, 1),
+    "wait": (cmd_wait, 1), "otp": (cmd_otp, 1), "webhooks": (cmd_webhooks, 0),
+    "webhook-test": (cmd_webhook_test, 1),
+}
+
+if __name__ == "__main__":
+    import urllib.error
+    if len(sys.argv) < 2 or sys.argv[1] not in CMDS:
+        print("usage: bb <" + "|".join(CMDS) + "> [args]", file=sys.stderr)
+        sys.exit(1)
+    fn, need = CMDS[sys.argv[1]]
+    args = sys.argv[2:]
+    if len(args) < need:
+        print(f"bb {sys.argv[1]} needs {need} arg(s)", file=sys.stderr)
+        sys.exit(1)
+    try:
+        fn(args)
+    except DynamicCredentialError as e:
+        print(f"credential error: {e}", file=sys.stderr)
+        sys.exit(4)
