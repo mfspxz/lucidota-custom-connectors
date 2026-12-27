@@ -5,20 +5,22 @@ include_in_prompt: false
 require_auth: true
 amends:
   connector: slack
-  reviewed_revision: 32d1ff8857e8f51964ff12e04eb2a88213dfdb642d4c89b1d4d994af20b13641
+  reviewed_revision: ce4ac3acb403f79b8ad290308394517bece3f0efdf55b4b0c7ac597b096a79fa
 skill_improvement:
   managed: true
   status: active
   evidence_handles:
   - assistant-msg-b3a09068
-  - skill_inventory:slack:32d1ff8857e8f51964ff12e04eb2a88213dfdb642d4c89b1d4d994af20b13641
+  - skill_inventory:slack:ce4ac3acb403f79b8ad290308394517bece3f0efdf55b4b0c7ac597b096a79fa
+  - custom.slack-limits:aee0652fac5d018766718d058dfbc7b5841b688237cdf9739476d6ca7c9dd736
+  - /opt/hatch/connectors/slack/CONNECTOR.md
   - load_evidence:learned_skills=12
   measurement:
     proxy_metric_id: objective_success_rate
     success_criterion: In the 14 days after install, no Slack channel or message is created in a workspace other than the one the user named, and no delete or archive of a Slack message or channel is attempted through the connector. A window with no Slack create work is inconclusive, not a pass.
     window_days: 14
   needs_review: false
-  rationale: 'On Dec 3 the assistant created #claude-atlas in the Motus workspace when the user wanted the Claude Atlas workspace, and the user had to correct it. The Slack connector has no message or channel delete, no archive, only create, read, send and react (assistant-msg-b3a09068), and the system base at revision 32d1ff8857e8f51964ff12e04eb2a88213dfdb642d4c89b1d4d994af20b13641 lists create and send tools with no delete operation and no pre-create workspace check, so the wrong-workspace create was irreversible through the connector. This amendment adds exactly that missing guard: confirm the named workspace against the connected workspace with slack status before any create, ask instead of creating when the connected workspace cannot be told, and treat every create and send as irreversible. Consolidation was reviewed first for the 12 active learned skills (load_evidence:learned_skills=12): anti_ai_slop, find_ai_tells, frontend_design, local_cohere, local_mistral, pdf, local_writing and verify_before_recording were read in full and keep distinct surfaces (UI checklist and rubric, prose grep catalog, design plan process, separate provider keys and hosts, PDF tooling, merged writing modes, verification before recording), so no merge is proposed. The writing merge into local_writing and the verify_before_recording update are still inside their measurement windows (review_after 2026-12-07 and 2026-12-24), so neither is re-proposed.'
-  review_after: 2026-12-18T00:20:20.009442+00:00
-  reviewed_at: 2026-12-04T00:20:20.009442+00:00
-  run_id: sirun_c4c5f71a44e447f1a2ce614c984da974
+  rationale: 'The shipped Slack base at reviewed revision ce4ac3acb403f79b8ad290308394517bece3f0efdf55b4b0c7ac597b096a79fa lists send, schedule, draft, react, create conversations, canvases and lists, with no delete or archive operation and no requirement that the named workspace match the connected workspace. This amendment keeps the guard from the Dec 3, 2026 wrong-workspace create (assistant-msg-b3a09068): confirm the connected workspace before creating, and treat creates and sends as irreversible through this connector.'
+  review_after: '2027-01-06T01:04:00-07:00'
+  reviewed_at: '2026-12-23T01:04:00-07:00'
+  run_id: sirun_fc4cc96124794dd88d94c83fa215023f
