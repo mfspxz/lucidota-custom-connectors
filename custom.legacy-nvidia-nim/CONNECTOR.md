@@ -44,3 +44,28 @@ A 401 or 403 is a question about the request before it is a question about the k
 - **Now:** chat streams by default (SSE, `stream_options.include_usage`). Timeouts are situation-classed: probe/list calls keep a short total bound via `api()`; chat generation is bounded by `--idle-timeout` (seconds without a chunk, default 180) and `--timeout` as a TOTAL wall-clock cap (default 3600). `--no-stream` restores single-read bounded by `--timeout`. Rationale: NVIDIA's edge proxy enforces an ~60s idle-byte limit on non-streamed responses (documented in NVIDIA's troubleshooting guidance + dev-forum thread #388020); streaming keeps bytes flowing.
 - Estate-wide audit (same disease, other connectors — constants set by author habit, none derived): decide_api.py mixes 120/300/600 in one file, github_api.py 120, cerebras.py 90, Cloudflare fleet 30/60/120, blinkinbox 60, decodo-crawl.py 300. Fixing those is separate work; the pattern is the finding.
 - Context windows corrected via the NVIDIA NIM Agent catalog table (2026-12-03): GLM-5.3-Flash 1M, Mistral Large 4 1M (page-grep missed both); MiniMax-M3.1-Flash CONTESTED — catalog table says 262K, model page says 512K.
+
+## Lane notes (verified 2026-12-29, dogfood-night laneA)
+- `/models` PROVEN, auth attached (33 models). Chat output is a JSON envelope
+  {content, content_source, finish_reason, usage} — harnesses must unwrap `.content`;
+  `content_source: reasoning_content` + `finish_reason: length` = reasoning sink, no answer.
+- thinkingmachines/inkling-2-small DISPROVEN serving 2026-12-29: TTFT>120s, then
+  RemoteDisconnected ~271s x3 (was serving Dec 24 battery — regressed).
+- poolside/laguna-xs-2.1 best code lane that night: 7/10 integrated, 0 reasoning tokens,
+  but slow (73–219s/call). lightning: reasoning-sink risk (9000 tok, 0 answer, x3).
+  nano-omni: serving, heavy reasoning, self-test spec-invention.
+- CLI fix 2026-12-29: streaming TimeoutError/OSError now clean `error:` + log + exit 1
+  (was raw traceback). Receipts: ~/workspace/dogfood-night-2026-12-29/laneA-nim/REPORT.md
+
+## Lane notes (verified 2026-12-29, dogfood-max L1)
+- `nvidia/nemotron-3-ultra-550b-a55b` (former DEFAULT_MODEL) returns HTTP 404
+  "Function ... Not found for account" on chat though listed in /models.
+  DEFAULT_MODEL re-pinned to `nvidia/nemotron-3.5-lightning-30b-a3b`.
+- Lightning/nano-omni/GLM are reasoning models: at --max-tokens 512-2000 every
+  call truncated (finish_reason=length, content empty, reasoning fallback).
+  CLI default --max-tokens raised 512 -> 5000 (cap, not target; observed
+  completions 755-4411). At 5000: 14/14 lane jobs finish_reason=stop.
+- Also serving 2026-12-29: nemotron-3-nano-omni-30b-a3b-reasoning,
+  z-ai/glm-5.3-flash (reasoning, truncated at 2000), poolside/laguna-xs-2.1
+  (non-reasoning, finish=stop at 285 completion tokens, ~70s, shallower).
+- Receipt: ~/workspace/dogfood-max-2026-12-29/nim/RECEIPT.md

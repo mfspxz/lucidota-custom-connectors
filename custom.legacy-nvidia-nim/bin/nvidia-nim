@@ -34,9 +34,11 @@ from dynamic_credentials import (  # noqa: E402
 API = "https://integrate.api.nvidia.com/v1"
 HOSTS = ["integrate.api.nvidia.com"]
 CALL_LOG = os.path.expanduser("~/workspace/nvidia-usage/calls.jsonl")
-# Verified chat-served on this account (2026-12-01): clean content,
-# ~4s latency, also the model in this log's earlier successful calls.
-DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
+# 2026-12-29 dogfood-max L1: ultra-550b now returns HTTP 404
+# "Function ... Not found for account" (listed in /models, not
+# provisioned) -- the old pin was dead. Lightning verified serving
+# same day (14/14 lane jobs finish_reason=stop at --max-tokens 5000).
+DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 
 
 class ApiError(Exception):
@@ -210,7 +212,11 @@ def main():
         ap = argparse.ArgumentParser()
         ap.add_argument("--model", default=DEFAULT_MODEL,
                         help=f"model id (default: {DEFAULT_MODEL})")
-        ap.add_argument("--max-tokens", type=int, default=512)
+        # Reasoning models spend completion tokens thinking first:
+        # at 512/800 every 2026-12-29 call truncated (finish=length,
+        # content empty, reasoning_content fallback). 5000 is a cap,
+        # not a target -- observed completions 1.7k-4.4k.
+        ap.add_argument("--max-tokens", type=int, default=5000)
         ap.add_argument("--temperature", type=float, default=0.7)
         ap.add_argument("--raw", action="store_true",
                         help="print the full raw /chat/completions response")
@@ -268,6 +274,19 @@ def main():
                       "prompt_chars": len(prompt),
                       "latency_ms": int((time.time() - t0) * 1000)})
             sys.stderr.write(f"error: {e}\n")
+            sys.exit(1)
+        except (TimeoutError, OSError) as e:
+            # 2026-12-29 laneA: streaming urlopen timeout (inkling TTFT>idle)
+            # escaped as raw traceback; api() already wraps URLError, the
+            # stream path did not. Clean error + log, same as ApiError.
+            log_call({"call_id": call_id, "model": a.model, "status": "error",
+                      "error": f"{type(e).__name__}: {e}"[:200],
+                      "purpose": a.purpose or "UNCLASSIFIED",
+                      "task_class": a.task_class or "UNCLASSIFIED",
+                      "estimated_value": a.estimated_value,
+                      "prompt_chars": len(prompt),
+                      "latency_ms": int((time.time() - t0) * 1000)})
+            sys.stderr.write(f"error: {type(e).__name__}: {e}\n")
             sys.exit(1)
         usage = r.get("usage") or {}
         log_call({"call_id": call_id, "model": a.model, "status": "ok",
